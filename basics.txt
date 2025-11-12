@@ -1,0 +1,529 @@
+// npm install -g typescript (or) // npm install typescript --save-dev
+// tsc --version
+// npx tsc
+//
+// step1 - tsc basics.ts // compile
+//step2 - node basics.ts // run
+
+console.log('Hii typescript');
+
+function printAndReturnInput(input:string):string{
+ console.log(`given input: ${input} `);
+    return input;
+}
+
+const message:string = printAndReturnInput("hello");
+console.log(message);
+
+//DATATYPES
+let isActive:boolean = true;
+//Number
+let decimal: number = 6;
+let hex: number = 0xf00d;       // Hexadecimal
+let binary: number = 0b1010;     // Binary
+let octal: number = 0o744;      // Octal
+let float: number = 3.14;      // Floating point
+//String
+let myname:string = 'yogeshck';
+
+//Bigint
+const bigNumber: bigint = 9007199254740991n;
+const hugeNumber = BigInt(9007199254740991);
+
+//Symbol
+const uniqueKey: symbol = Symbol('description');
+const obj = {
+  [uniqueKey]: 'This is a unique property'
+};
+console.log(obj[uniqueKey]); // "This is a unique property"
+
+
+// TypeScript Explicit Types and Type Inference (Implicite)
+
+let greeting: string = "Hello";
+let greeting2 = "Hello";
+
+// Note: Type inference works best when variables are initialized at declaration.
+
+// Uninitialized variables have type 'any' by default unless you enable strictNullChecks in your tsconfig.json.
+
+// =====================================
+let v: any = true;
+
+// ===========
+const names: string[] = [];
+names.push("Dylan");
+
+const readOnlyNames: readonly string[] = ["Dylan"];
+// readOnlyNames.push("Jack"); // Error: Property 'push' does not exist on type 'readonly string[]'.
+
+const numbers = [1, 2, 3]; // type inference
+
+//TUPLE
+
+// define our tuple
+let ourTuple: [number, boolean, string];
+
+// initialize correctly
+ourTuple = [5, false, 'Coding God was here'];
+
+// define our readonly tuple
+const ourReadonlyTuple: readonly [number, boolean, string] = [5, true, 'The Real Coding God'];
+// throws error as it is readonly.
+// ourReadonlyTuple.push('Coding God took a day off');
+
+
+// Named Tuples
+const graph1: [x: number, y: number] = [55.2, 41.3];
+
+
+// Destructuring Tuples
+// Since tuples are arrays we can also destructure them.
+const graph: [number, number] = [55.2, 41.3];
+const [x, y] = graph;
+
+//------------
+
+// Object Types:
+const car: { type: string, model: string, year: number } = {
+  type: "Toyota",
+  model: "Corolla",
+  year: 2009
+};
+
+//Type inference
+const car = {
+  type: "Toyota",
+};
+car.type = "Ford"; // no error
+car.type = 2; // Error: Type 'number' is not assignable to type 'string'.
+
+// Optional Properties
+const car: { type: string, mileage?: number } = { // no error
+  type: "Toyota"
+};
+car.mileage = 2000;
+
+// Index Signatures
+Index signatures can be used for objects without a defined list of properties.
+
+const nameAgeMap: { [index: string]: number } = {};
+nameAgeMap.Jack = 25;
+==================================
+Enums come in two flavors string and numeric(default):
+Numeric Enums - Default:
+By default, enums will initialize the first value to 0 and add 1 to each additional value
+
+enum CardinalDirections {
+  North,
+  East,
+  South,
+  West
+}
+
+enum StatusCodes {
+  NotFound = 404,
+  Success = 200,
+  Accepted = 202,
+  BadRequest = 400
+}
+
+String Enums:
+enum CardinalDirections {
+  North = 'North',
+  East = "East",
+  South = "South",
+  West = "West"
+};
+===================================
+Type Aliases: aliase for datatype
+
+type EmployeeNameType = string;
+let employeeName:EmployeeNameType = 'YogeshCK';
+console.log(employeeName)
+
+---
+Union and Intersection Types:
+eg:1
+type Animal = { name: string }; // type=obj1
+type Bear = Animal & { honey: boolean }; // type=obj1 + obj2
+const bear: Bear = { name: "Winnie", honey: true };
+
+eg:2
+type Status = "success" | "error";
+let response: Status = "success";
+
+---
+Interfaces:
+Interfaces are similar to type aliases, except they only apply to object types.
+
+interface Employee {
+  name: string,
+  age: number
+}
+
+const e1: Employee = {
+  name: 'YogeshCK',
+  age: 25
+};
+
+Interface Merging:
+
+interface Employee { name: string; } 
+interface Employee { age: number; } 
+const e1: Employee = { name: "YogeshCK", age: 25 };
+console.log(e1);
+
+Recommendation: Use interface for objects, type for everything else.
+
+Extending Interfaces:
+interface Rectangle {
+  height: number,
+  width: number
+}
+
+interface ColoredRectangle extends Rectangle {
+  color: string
+}
+
+const coloredRectangle: ColoredRectangle = {
+  height: 20,
+  width: 10,
+  color: "red"
+};
+======================
+Union Types:
+Union types are used when a value can be more than a single type.
+
+Such as when a property would be string or number.
+
+Union | (OR)
+Using the | we are saying our parameter is a string or number:
+let code1: string|number='404'
+let code2: string|number=404
+
+code1.toUpperCase(); // Property 'toUpperCase' does not exist on type 'string | number'
+
+==========
+
+FUNCTIONS:
+void:
+function printHello(): void {
+  console.log('Hello!');
+}
+
+Parameters:
+function multiply(a: number, b: number) {
+  return a * b;
+}
+note: If no parameter type is defined, TypeScript will default to using any, unless additional type information is available as shown in the Default Parameters and Type Alias sections
+---
+Optional Parameters:
+By default TypeScript will assume all parameters are required, but they can be explicitly marked as optional.
+
+// the `?` operator here marks parameter `c` as optional
+function add(a: number, b: number, c?: number) {
+  return a + b + (c || 0);
+}
+---
+Default Parameters:
+For parameters with default values, the default value goes after the type annotation:
+
+function add(a: number, b: number = 10) {
+  return a + b;
+}
+note: TypeScript can also infer the type from the default value.
+
+---
+Named Parameters:
+function add({ a, b }: { a: number, b: number }) {
+  return a + b;
+}
+console.log(add({a: 10, b: 2}));
+
+Rest Parameters:
+function add(a: number, b: number, ...rest: number[]) {
+  return a + b + rest.reduce((p, c) => p + c, 0);
+}
+
+Type Alias in function:
+type User = {
+  firstName: string;
+  lastName: string;
+  userId: number;
+};
+type UserFormatter = (user: User) => string;
+
+const formatFullName: UserFormatter = (user) => {
+  return `${user.lastName}, ${user.firstName}`;
+};
+
+===============
+Type Casting:
+
+eg:1
+let x: unknown = 'hello';
+console.log((x as string).length); // Casting with as
+console.log((<string>x).length); //Casting with <> // not work in TSX
+
+note:
+let x: unknown = 4;
+console.log((x as string).length); // prints undefined since numbers don't have a length
+
+Force casting:
+To override type errors that TypeScript may throw when casting, first cast to unknown, then to the target type.
+let x = 'hello';
+console.log(((x as unknown) as number).length); // x is not actually a number so this will return undefined
+
+===============
+Classes:
+Basic:
+class Person {
+  name: string;
+}
+
+const person = new Person();
+person.name = "Jane";
+
+Visibility: 
+- public,private,protected
+
+readonly:
+class Person {
+  private readonly name: string;
+}
+
+Inheritance:
+- extends
+- implements
+
+this,super
+this(),super()
+
+Overriding:
+  // this toString replaces the toString from Parent
+  public override toString(): string {
+    return `Employee[name=${this.name}]`;
+  }
+
+-By default the override keyword is optional when overriding a method, and only helps to prevent accidentally overriding a method that does not exist.
+
+-Use the setting noImplicitOverride to force it to be used when overriding.
+
+Abstract Class:
+
+abstract class UPI{
+  public abstract checkBalance();
+}
+
+note: instance must be created from child/implementation class.
+
+==============================
+BASIC GENERICS:
+
+fUNCTION:
+function customMap<S, T>(v1: S, v2: T): [S, T] {
+  return [v1, v2];
+}
+console.log(customMap<string, number>('YogeshCK', 25)); // ['YogeshCK', 25]
+---
+Class:
+
+class CustomConfiguration<T> {
+  private key: string;
+  private _value: T | undefined;
+}
+---
+Type Aliases:
+type CustomConfiguration<T> = {key:string,value:T}
+
+  const config1: CustomConfiguration<string> = {key:'db_username',value:'user_yogesh'};
+
+---
+Default Value:
+class ArrayList<T = string>{
+  private value:T[] | undefined;  
+}
+
+let value = new ArrayList<number>
+  ---
+  Extends: to define constraints
+function createLoggedPair<S extends string | number, T extends string | number>(v1: S, v2: T): [S, T] {
+  console.log(`creating pair: v1='${v1}', v2='${v2}'`);
+  return [v1, v2];
+}
+==============
+TypeScript Utility Types:
+Partial:
+Partial changes all the properties in an object to be optional.
+
+interface Employee{
+  name:string;
+  age:number;
+}
+
+let e1:Partial<Employee> = {}; // Employee properties are optional
+e1.name='yogesh';
+---
+Required:
+all the properties in an object to be required
+
+interface Employee{
+  name:string;
+  age?:number;
+}
+
+let e1:Required<Employee> = {
+ name:'yogesh',
+ age:25  // `Required` forces age to be defined
+}; 
+---
+Record:
+Record is a shortcut to defining an object type with a specific key type and value type.
+
+const nameAgeMap: Record<string, number> = {
+  'Alice': 21,
+  'Bob': 25
+};
+
+note: Record<string, number> is equivalent to { [key: string]: number }
+
+Omit:
+Omit removes keys from an object type.
+
+interface Employee{
+  name:string;
+  age?:number; // omitted
+}
+
+let e1:Omit<Employee,'age'> = {
+ name:'yogesh'
+}; 
+
+---
+Pick:
+- kept only specified properties
+interface Employee{
+  name:string; // kept
+  age?:number; // omitted
+}
+
+let e1:Pick<Employee,'name'> = {
+ name:'yogesh'
+}; 
+
+---
+Exclude:
+Exclude removes types from a union.
+type Primitive = string | number | boolean
+const value: Exclude<Primitive, string> = true; // a string cannot be used here since Exclude removed it from the type.
+---
+ReturnType: // doubt
+ReturnType extracts the return type of a function type.
+
+type Add = () => { x: number; y: number; };
+
+const point: ReturnType<Add> = {
+  x: 10,
+  y: 20
+};
+---
+Parameters:  extracts datatypes from function
+Parameters extracts the parameter types of a function type as an array.
+
+type PointPrinter = (p: { x: number; y: number; }) => void;
+
+const point: Parameters<PointPrinter>[0] = {
+  x: 10,
+  y: 20
+};
+
+---
+Readonly:
+
+
+interface Employee{
+  name:string;
+  age?:number;
+}
+
+let e1:Readonly<Employee> = {
+ name:'yogesh',
+ age:25
+}; 
+
+e1.name='new one'; // error TS2540: Cannot assign to 'name' because it is a read-only property
+---
+==============
+keyof: used to extract the key type from an object type.
+keyof receives the key name(age) of an respective type(Employee).
+we need to pass property key(name) to that keyword(keyof Employee).
+
+interface Employee{
+  name:string;
+  age?:number;
+}
+
+let e1:Employee = {
+ name:'yogesh',
+ age:25
+}; 
+
+// The function now ONLY accepts keys that are valid for an Employee.
+function getProperty(obj: Employee, key: keyof Employee) {
+    return obj[key]; // <-- This now works perfectly!
+}
+
+console.log(getProperty(e1, 'name')); // OK
+// console.log(getProperty(e1, 'location')); // Error! 'location' is not a keyof Employee.
+---
+keyof with index signatures:
+keyof can also be used with index signatures to extract the index type.
+type StringMap = { [key: string]: unknown };
+// `keyof StringMap` resolves to `string` here
+function createStringPair(property: keyof StringMap, value: string): StringMap {
+  return { [property]: value };
+}
+=======================
+Null & Undefined:
+By default null and undefined handling is disabled, and can be enabled by setting strictNullChecks to true
+When strictNullChecks is enabled, TypeScript requires values to be set unless undefined is explicitly added to the type.
+
+let value: string | undefined | null = null;
+---
+Optional Chaining(?.):TypeScript's null handling for the properties of an object
+
+console.log(employee?.bankaccount?.ifsccode);
+
+---
+Nullish Coalescing: TypeScript's null handling
+It allows writing expressions that have a fallback specifically when dealing with null or undefined.
+
+let name1='yogesh';
+let name2=null;
+console.log(name1??'No Data'); // yogesh
+console.log(name2??'No Data'); // No Data
+---
+Null Assertion: doubt
+TypeScript's inference system isn't perfect, there are times when it makes sense to ignore a value's possibility of being null or undefined.
+
+An easy way to do this is to use casting, but TypeScript also provides the ! operator as a convenient shortcut.
+Just like casting, this can be unsafe and should be used with care.
+
+function getValue(): string | undefined {
+  return 'hello';
+}
+let value = getValue();
+console.log('value length: ' + value!.length); //5
+---
+Array Bounds Handling:
+
+Even with strictNullChecks enabled, by default TypeScript assumes array access will never return undefined (unless undefined is part of the array type).
+
+The config noUncheckedIndexedAccess can be used to change this behavior.
+
+let array: number[] = [1, 2, 3];
+let value = array[0]; // with `noUncheckedIndexedAccess` this has the type `number | undefined`
+console.log(value); //1
+==================================================
+TypeScript 5.x Updates:
